@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Icetronaut E-book Store</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        overflow-x: hidden;
+        background: black;
+        color: white;
+        text-align: center;
+        transition: background 1s;
+      }
+      .page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        transform: translateX(50px);
+        transition: all 0.7s ease;
+      }
+      .page.active {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      button {
+        padding: 15px 25px;
+        margin: 10px;
+        font-size: 18px;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        color: white;
+        background: linear-gradient(
+          90deg,
+          red,
+          orange,
+          yellow,
+          green,
+          cyan,
+          blue,
+          violet
+        );
+        background-size: 400%;
+        animation: gradient 3s linear infinite;
+        border-radius: 10px;
+        box-shadow: 0 0 20px white;
+        transition: transform 0.1s;
+      }
+      button:hover {
+        transform: scale(1.1);
+      }
+      @keyframes gradient {
+        0% {
+          background-position: 0%;
+        }
+        100% {
+          background-position: 400%;
+        }
+      }
+      canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: -1;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stars"></canvas>
+
+    <div id="page1" class="page active">
+      <h1>🌈 Selamat Datang Di icetronaut Store 🌈</h1>
+      <h2>🎉 silahkan pilih ebook kebutuhan anda 🎉</h2>
+      <p>Silahkan pilih mau jual atau beli:</p>
+      <button onclick="goToPage('page2')">👤 Aku Pembeli</button>
+      <button onclick="goToPage('page3')">🏪 Aku Penjual</button>
+    </div>
+
+    <div id="page2" class="page">
+      <h1>🛒 Halaman Pembeli</h1>
+      <p>Selamat berbelanja!</p>
+      <button onclick="goBack()">⬅ Kembali</button>
+    </div>
+
+    <div id="page3" class="page">
+      <h1>📦 Halaman Penjual</h1>
+      <p>Semangat Ya jualannya!</p>
+      <button onclick="goBack()">⬅ Kembali</button>
+    </div>
+
+    <script>
+      let historyStack = ["page1"];
+
+      function goToPage(pageId) {
+        document
+          .getElementById(historyStack[historyStack.length - 1])
+          .classList.remove("active");
+        document.getElementById(pageId).classList.add("active");
+        historyStack.push(pageId);
+        confetti();
+      }
+
+      function goBack() {
+        if (historyStack.length > 1) {
+          document
+            .getElementById(historyStack.pop())
+            .classList.remove("active");
+          document
+            .getElementById(historyStack[historyStack.length - 1])
+            .classList.add("active");
+        }
+      }
+
+      // Bintang bergerak
+      const canvas = document.getElementById("stars");
+      const ctx = canvas.getContext("2d");
+      let stars = [];
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function createStars() {
+        stars = [];
+        for (let i = 0; i < 100; i++) {
+          stars.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            speed: Math.random() + 0.2,
+            size: Math.random() * 2,
+          });
+        }
+      }
+      function drawStars() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "white";
+        stars.forEach((star) => {
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      function moveStars() {
+        stars.forEach((star) => {
+          star.y += star.speed;
+          if (star.y > canvas.height) star.y = 0;
+        });
+      }
+      function animateStars() {
+        drawStars();
+        moveStars();
+        requestAnimationFrame(animateStars);
+      }
+      createStars();
+      animateStars();
+
+      // Confetti warna-warni
+      function confetti() {
+        for (let i = 0; i < 50; i++) {
+          let div = document.createElement("div");
+          div.style.position = "fixed";
+          div.style.width = "10px";
+          div.style.height = "10px";
+          div.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+          div.style.left = Math.random() * window.innerWidth + "px";
+          div.style.top = "-10px";
+          div.style.opacity = 1;
+          div.style.transition = "top 2s linear, opacity 2s";
+          document.body.appendChild(div);
+          setTimeout(() => {
+            div.style.top = window.innerHeight + "px";
+            div.style.opacity = 0;
+          }, 10);
+          setTimeout(() => div.remove(), 2100);
+        }
+      }
+
+      <footer style="text-align:center; padding:10px; background-color:#000; color:#fff; position:fixed; bottom:0; width:100%;">
+        Web ini dibuat oleh <strong>icetronaut Cosmo Lab</strong>
+      </footer>;
+    </script>
+  </body>
+</html>
